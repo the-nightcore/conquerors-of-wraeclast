@@ -12,7 +12,7 @@ const state = {
   castles: [], byIndex: new Map(), meta: null, source: "",
   selected: null, showEdges: true, search: "",
   filters: { Ezomyte: true, Maraketh: true, Karui: true },
-  territory: [], events: [], countdown: REFRESH_SECONDS,
+  territory: [], events: [], chartRange: "all", chartHover: null, countdown: REFRESH_SECONDS,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -247,11 +247,21 @@ function renderHolders() {
     if (!groups.has(c.account)) groups.set(c.account, []);
     groups.get(c.account).push(c);
   }
-  const top = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 8);
+  const mode = $("holderSort")?.value || "castles";
+  const top = [...groups.entries()].sort((a, b) => {
+    if (mode === "commanders") {
+      const totalA = a[1].reduce((sum, c) => sum + (c.commanders || 0), 0);
+      const totalB = b[1].reduce((sum, c) => sum + (c.commanders || 0), 0);
+      return totalB - totalA || b[1].length - a[1].length;
+    }
+    return b[1].length - a[1].length ||
+      b[1].reduce((sum, c) => sum + (c.commanders || 0), 0) - a[1].reduce((sum, c) => sum + (c.commanders || 0), 0);
+  }).slice(0, 8);
   $("holders").innerHTML = top.map(([account, cs]) => {
     const factions = [...new Set(cs.map((c) => c.faction))];
     const dots = factions.map((f) => `<span class="dot" title="${esc(f)}" style="background:${colorOf(f)};width:9px;height:9px"></span>`).join(" ");
-    return `<li><b>${esc(account)}</b> <span class="muted">· ${cs.length} castles</span> ${dots}<br>
+    const commanders = cs.reduce((sum, c) => sum + (c.commanders || 0), 0);
+    return `<li><b>${esc(account)}</b> <span class="muted">· ${cs.length} castles · ${fmt(commanders)} cmd</span> ${dots}<br>
       <span class="muted small">${cs.map((c) => `<button type="button" class="link" data-select="${c.index}">#${c.index}</button>`).join(" ")}</span></li>`;
   }).join("") || '<li class="muted">No data</li>';
 }
@@ -264,17 +274,23 @@ function renderWeakest() {
      <span class="faction-tag ${esc(c.faction)}-t">${esc(c.faction)}</span> · ${((c.relative_strength || 0) * 100).toFixed(0)}% strength
      · ${fmt(c.commanders || 0)} cmd<br><span class="muted small">${esc(c.account)} · captured ${fmtTime(c.captured)}</span></li>`).join("");
 }
+function realCaptureEvents() {
+  return state.events.filter((e) => e?.from?.faction && e?.to?.faction &&
+    e.from.faction !== e.to.faction && e.index != null)
+    .sort((a, b) => new Date(b.detected_at || b.captured || 0) - new Date(a.detected_at || a.captured || 0));
+}
 function renderFeed() {
   const ul = $("feed");
-  if (state.events.length) {
-    $("feedTitle").textContent = "War feed (poller detected)";
-    ul.innerHTML = [...state.events].slice(-15).reverse().map((e) => {
+  const captures = realCaptureEvents();
+  if (captures.length) {
+    $("feedTitle").textContent = "Faction captures";
+    ul.innerHTML = captures.slice(0, 15).map((e) => {
       const to = e.to || {}, from = e.from || {};
       return `<li><button type="button" class="link" data-select="${e.index}">#${e.index}</button>
-        ${from.faction ? `<span class="faction-tag ${esc(from.faction)}-t">${esc(from.faction)}</span> → ` : ""}
-        <span class="faction-tag ${esc(to.faction)}-t">${esc(to.faction || "?")}</span>
-        <span class="muted">· ${esc(to.account || "")}</span><br>
-        <span class="muted small">detected ${fmtTime(e.detected_at)} · captured ${fmtTime(to.captured || e.captured)}</span></li>`;
+        <span class="faction-tag ${esc(from.faction)}-t">${esc(from.faction)}</span> → 
+        <span class="faction-tag ${esc(to.faction)}-t">${esc(to.faction)}</span>
+        <span class="muted">· ${esc(to.account || "Unknown owner")}</span><br>
+        <span class="muted small">Detected ${fmtTime(e.detected_at)} · captured ${fmtTime(to.captured || e.captured)}</span></li>`;
     }).join("");
   } else {
     $("feedTitle").textContent = "Recent captures (API timestamps)";
@@ -286,46 +302,116 @@ function renderFeed() {
 }
 
 // ---------- territory chart (vanilla canvas) ----------
+let chartPlot = null;
+function chartPoints() {
+  const all = state.territory.filter((p) => p && p.t && Number.isFinite(new Date(p.t).getTime()))
+    .sort((a, b) => new Date(a.t) - new Date(b.t));
+  if (state.chartRange === "all" || !all.length) return all;
+  const latest = new Date(all[all.length - 1].t).getTime();
+  const cutoff = latest - Number(state.chartRange) * 3600e3;
+  return all.filter((p) => new Date(p.t).getTime() >= cutoff);
+}
 function renderChart() {
-  const canvas = $("chart");
-  const pts = state.territory.filter((p) => p && p.t);
-  const note = $("chartNote");
+  const canvas = $("chart"), tooltip = $("chartTooltip"), note = $("chartNote");
+  const pts = chartPoints();
   const draw = () => {
     const dpr = window.devicePixelRatio || 1;
     const W = canvas.clientWidth || 300, H = 220;
-    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     const ctx = canvas.getContext("2d");
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    if (!pts.length) { note.textContent = "No snapshots yet — run poller.ps1; the chart draws itself as history accumulates."; return; }
-    const padL = 30, padR = 10, padT = 12, padB = 26;
+    chartPlot = null;
+    tooltip.classList.add("hidden");
+    if (!pts.length) {
+      note.textContent = state.territory.length
+        ? "No snapshots in this range yet. Choose a longer range or All."
+        : "No snapshots yet — run poller.ps1; the chart draws itself as history accumulates.";
+      return;
+    }
+    const padL = 34, padR = 12, padT = 14, padB = 30;
     const times = pts.map((p) => new Date(p.t).getTime());
-    let t0 = Math.min(...times), t1 = Math.max(...times);
-    if (t1 === t0) { t0 -= 3600e3; t1 += 3600e3; }
+    let t0 = times[0], t1 = times[times.length - 1];
+    if (t1 === t0) { t0 -= 1800e3; t1 += 1800e3; }
     const yMax = Math.max(10, ...pts.map((p) => Math.max(p.Ezomyte || 0, p.Maraketh || 0, p.Karui || 0)));
     const X = (t) => padL + (t - t0) / (t1 - t0) * (W - padL - padR);
     const Y = (v) => H - padB - (v / yMax) * (H - padT - padB);
     ctx.strokeStyle = "#2b2b36"; ctx.fillStyle = "#9a97a3"; ctx.font = "11px sans-serif";
     for (const gy of [0, yMax / 2, yMax]) {
       ctx.beginPath(); ctx.moveTo(padL, Y(gy)); ctx.lineTo(W - padR, Y(gy)); ctx.stroke();
-      ctx.fillText(String(Math.round(gy)), 6, Y(gy) + 4);
+      ctx.fillText(String(Math.round(gy)), 7, Y(gy) + 4);
     }
-    ctx.fillText(fmtTime(pts[0].t), padL, H - 8);
-    const lastLabel = fmtTime(pts[pts.length - 1].t);
+    const firstLabel = fmtTime(pts[0].t), lastLabel = fmtTime(pts[pts.length - 1].t);
+    ctx.fillText(firstLabel, padL, H - 8);
     ctx.fillText(lastLabel, Math.max(padL, W - padR - ctx.measureText(lastLabel).width), H - 8);
     for (const f of FACTIONS) {
       ctx.strokeStyle = colorOf(f); ctx.fillStyle = colorOf(f); ctx.lineWidth = 2;
       ctx.beginPath();
       pts.forEach((p, i) => { const x = X(new Date(p.t).getTime()), y = Y(p[f] || 0); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
       ctx.stroke();
-      pts.forEach((p) => { ctx.beginPath(); ctx.arc(X(new Date(p.t).getTime()), Y(p[f] || 0), 2.5, 0, 7); ctx.fill(); });
+      pts.forEach((p) => { ctx.beginPath(); ctx.arc(X(new Date(p.t).getTime()), Y(p[f] || 0), 3, 0, Math.PI * 2); ctx.fill(); });
     }
-    note.textContent = pts.length === 1
-      ? "1 snapshot collected — run poller.ps1 (every 5 min) and this line chart grows."
-      : `${pts.length} snapshots · ${fmtTime(pts[0].t)} → ${fmtTime(pts[pts.length - 1].t)}`;
+    chartPlot = { pts, X, Y, padL, padR, W, H };
+    if (state.chartHover != null && state.chartHover < pts.length) drawChartHover(ctx, state.chartHover);
+    const span = pts.length > 1 ? ` · ${fmtTime(pts[0].t)} → ${fmtTime(pts[pts.length - 1].t)}` : "";
+    note.textContent = `${pts.length} snapshot${pts.length === 1 ? "" : "s"} shown${span}. Hover a point for exact counts.`;
   };
   draw();
 }
+function drawChartHover(ctx, index) {
+  if (!chartPlot) return;
+  const { pts, X, Y, H, padL, padR, W } = chartPlot;
+  const p = pts[index];
+  if (!p) return;
+  const x = X(new Date(p.t).getTime());
+  ctx.save();
+  ctx.strokeStyle = "#d0b477"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, H - 28); ctx.stroke(); ctx.setLineDash([]);
+  for (const f of FACTIONS) {
+    ctx.fillStyle = colorOf(f); ctx.beginPath(); ctx.arc(x, Y(p[f] || 0), 4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  const tip = $("chartTooltip");
+  tip.innerHTML = `<b>${esc(fmtTime(p.t))}</b>${FACTIONS.map((f) =>
+    `<span><i style="background:${colorOf(f)}"></i>${f}: <strong>${fmt(p[f] || 0)}</strong></span>`).join("")}`;
+  tip.classList.remove("hidden");
+  const left = Math.max(6, Math.min(W - tip.offsetWidth - 6, x + 10));
+  tip.style.left = `${left}px`;
+  tip.style.top = "8px";
+}
+$("chart").addEventListener("mousemove", (event) => {
+  if (!chartPlot) return;
+  const rect = $("chart").getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const { pts, X, padL, W, padR } = chartPlot;
+  if (x < padL || x > W - padR) { state.chartHover = null; renderChart(); return; }
+  let nearest = 0, distance = Infinity;
+  pts.forEach((p, i) => {
+    const d = Math.abs(X(new Date(p.t).getTime()) - x);
+    if (d < distance) { distance = d; nearest = i; }
+  });
+  state.chartHover = nearest;
+  const ctx = $("chart").getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawChartHover(ctx, nearest);
+});
+$("chart").addEventListener("mouseleave", () => {
+  state.chartHover = null;
+  renderChart();
+});
+document.querySelectorAll("[data-range]").forEach((button) => {
+  button.addEventListener("click", () => {
+    state.chartRange = button.dataset.range;
+    state.chartHover = null;
+    document.querySelectorAll("[data-range]").forEach((b) => {
+      const active = b === button;
+      b.classList.toggle("on", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    renderChart();
+  });
+});
 
 // ---------- wiring ----------
 function renderAll() {
@@ -353,6 +439,7 @@ document.querySelectorAll(".chip").forEach((chip) => {
   });
 });
 $("edgesToggle").addEventListener("change", (e) => { state.showEdges = e.target.checked; renderMap(); });
+$("holderSort").addEventListener("change", renderHolders);
 $("search").addEventListener("input", (e) => { state.search = e.target.value; renderMap(); });
 $("refreshBtn").addEventListener("click", () => refresh().catch(() => {}));
 let updateCooldownUntil = 0;
