@@ -53,5 +53,4 @@ any tiny host works the same way: a cron (e.g. every 5 min) runs the poller
 logic to refresh `data/`, and the static `index.html`+`style.css`+`app.js`
 are served next to it (`app.js` falls back to `data/latest.json` when
 `/api/castles` is absent). A Cloudflare Worker / GitHub Action can do the polling.
-
->>>>>>> e88da044b32450dc3fee511aaf184170eb8f4bb3
+  
