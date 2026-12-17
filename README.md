@@ -32,8 +32,9 @@ Then open <http://localhost:8000>.
 - **Filters** — faction toggles, border toggle, account search.
 - **Faction standings** — castles, commanders, average strength, uncaptured
   castles, frontline count, zero-strength castles.
-- **Territory-over-time chart** — grows as the poller collects snapshots.
-- **War feed** — flips detected by the poller; until it sees one, it falls back
+- **Territory-over-time chart** — grows as the poller collects snapshots, with range filters and hover details.
+- **Holder sorting** — compare account castle counts or total commanders.
+- **War feed** — faction changes detected by the poller; same-faction data corrections are excluded. Until it sees a capture, it falls back
   to the API's per-castle capture timestamps.
 - **Top holders & weakest castles** leaderboards, all click-to-inspect.
 
