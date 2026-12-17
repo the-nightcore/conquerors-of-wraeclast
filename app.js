@@ -13,6 +13,8 @@ const state = {
   selected: null, showEdges: true, search: "",
   filters: { Ezomyte: true, Maraketh: true, Karui: true },
   territory: [], events: [], countdown: REFRESH_SECONDS,
+  mapView: { scale: 1, panX: 0, panY: 0, base: null },
+  mapPointer: null, suppressMapClick: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -128,7 +130,8 @@ function renderMap() {
   const xs = cs.map((c) => c.block_x), ys = cs.map((c) => c.block_y);
   const minX = Math.min(...xs) - 1.6, maxX = Math.max(...xs) + 1.6;
   const minY = Math.min(...ys) - 1.6, maxY = Math.max(...ys) + 1.6;
-  svg.setAttribute("viewBox", `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
+  state.mapView.base = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  applyMapView();
   const maxCmd = Math.max(1, ...cs.map((c) => c.commanders || 0));
   const radius = (c) => 0.24 + 0.5 * Math.sqrt(Math.log1p(c.commanders || 0) / Math.log1p(maxCmd));
 
@@ -153,7 +156,7 @@ function renderMap() {
   const search = state.search.trim().toLowerCase();
   for (const c of [...cs].sort((a, b) => (a.commanders || 0) - (b.commanders || 0))) {
     const filteredOut = state.filters[c.faction] === false;
-    const searchOut = search && !(c.account || "").toLowerCase().includes(search);
+    const searchOut = search && !(c.account || "").toLowerCase().includes(search) && !String(c.index).includes(search.replace(/^#/, ""));
     const g = el("g", {
       class: "castle" + (c.index === state.selected ? " selected" : "") + (filteredOut || searchOut ? " dim" : ""),
       tabindex: "0", role: "button",
@@ -176,6 +179,28 @@ function renderMap() {
     `Atlas grid block_x ${Math.min(...xs)}…${Math.max(...xs)}, block_y ${Math.min(...ys)}…${Math.max(...ys)} · ${cs.length} castles · click a castle for details`;
 }
 
+// ---------- atlas navigation ----------
+function applyMapView() {
+  const svg = $("map");
+  const base = state.mapView.base;
+  if (!base) return;
+  const scale = state.mapView.scale;
+  const width = base.width / scale, height = base.height / scale;
+  const cx = base.x + base.width / 2 + state.mapView.panX;
+  const cy = base.y + base.height / 2 + state.mapView.panY;
+  svg.setAttribute("viewBox", `${cx - width / 2} ${cy - height / 2} ${width} ${height}`);
+}
+function zoomMap(factor) {
+  state.mapView.scale = Math.max(1, Math.min(8, state.mapView.scale * factor));
+  if (state.mapView.scale === 1) { state.mapView.panX = 0; state.mapView.panY = 0; }
+  applyMapView();
+}
+function resetMapView() {
+  state.mapView.scale = 1;
+  state.mapView.panX = 0;
+  state.mapView.panY = 0;
+  applyMapView();
+}
 // ---------- detail ----------
 function renderDetail() {
   const box = $("detail");
@@ -307,9 +332,50 @@ function renderAll() {
   renderStats(); renderMap(); renderDetail(); renderHolders(); renderWeakest(); renderFeed(); renderChart();
 }
 $("map").addEventListener("click", (e) => {
+  if (state.suppressMapClick) { state.suppressMapClick = false; return; }
   const g = e.target.closest(".castle");
   if (g) selectCastle(Number(g.dataset.index));
 });
+$("zoomIn").addEventListener("click", () => zoomMap(1.25));
+$("zoomOut").addEventListener("click", () => zoomMap(1 / 1.25));
+$("resetMap").addEventListener("click", resetMapView);
+$("map").addEventListener("wheel", (e) => {
+  e.preventDefault();
+  zoomMap(e.deltaY < 0 ? 1.15 : 1 / 1.15);
+}, { passive: false });
+$("map").addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  const rect = $("map").getBoundingClientRect();
+  const base = state.mapView.base;
+  if (!base) return;
+  const width = base.width / state.mapView.scale;
+  const height = base.height / state.mapView.scale;
+  state.mapPointer = {
+    id: e.pointerId, x: e.clientX, y: e.clientY,
+    startX: e.clientX, startY: e.clientY, moved: false,
+    unitsX: width / rect.width, unitsY: height / rect.height,
+  };
+  $("map").setPointerCapture(e.pointerId);
+});
+$("map").addEventListener("pointermove", (e) => {
+  const p = state.mapPointer;
+  if (!p || p.id !== e.pointerId) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if (Math.abs(e.clientX - p.startX) + Math.abs(e.clientY - p.startY) > 4) p.moved = true;
+  if (!p.moved) return;
+  state.mapView.panX -= dx * p.unitsX;
+  state.mapView.panY -= dy * p.unitsY;
+  p.x = e.clientX; p.y = e.clientY;
+  applyMapView();
+});
+function finishMapPan(e) {
+  const p = state.mapPointer;
+  if (!p || p.id !== e.pointerId) return;
+  state.suppressMapClick = p.moved;
+  state.mapPointer = null;
+}
+$("map").addEventListener("pointerup", finishMapPan);
+$("map").addEventListener("pointercancel", finishMapPan);
 $("map").addEventListener("keydown", (e) => {
   const g = e.target.closest(".castle");
   if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectCastle(Number(g.dataset.index)); }
