@@ -160,3 +160,63 @@ footer { padding-top: 4px; }
   .grid3 { padding: 10px 14px; grid-template-columns: 1fr; }
   footer { padding: 0 14px 18px; line-height: 1.6; }
 }
+
+
+/* Stage 3 — castle intelligence */
+.owner-line { color: var(--muted); font-size: 13px; margin: -4px 0 13px 24px; overflow-wrap: anywhere; }
+.intel-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 10px 0 14px;
+}
+.intel-summary > div {
+  min-width: 0;
+  padding: 9px 8px;
+  background: #17171d;
+  border: 1px solid #2b2930;
+  border-radius: 6px;
+}
+.intel-summary span { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; }
+.intel-summary b { display: block; margin-top: 4px; font-size: 19px; }
+.friendly-count, .friendly-key { color: var(--ezomyte); }
+.hostile-count, .hostile-key { color: var(--karui); }
+.strength-heading, .neighbour-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.strength-heading { margin-top: 14px; font-size: 13px; }
+.strength-value { font-size: 12px; font-weight: 700; }
+.strength-value.low { color: #ff8277; }
+.strength-value.medium { color: #e5c078; }
+.strength-value.high { color: #8acb9a; }
+.strength-bar.low > div { background: #d66a60; }
+.strength-bar.medium > div { background: #c8a65e; }
+.strength-bar.high > div { background: #79b98a; }
+.neighbour-heading { margin-top: 17px; }
+.neighbour-heading h2 { margin: 0; font-size: 15px; }
+.adj-summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 7px 0 9px; font-size: 11px; }
+.neighbour-list { display: grid; gap: 7px; max-height: 310px; overflow-y: auto; padding-right: 2px; }
+.neighbour-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: #17171d;
+  border: 1px solid #34313a;
+}
+.neighbour-card.friendly { border-left: 3px solid var(--ezomyte); }
+.neighbour-card.hostile { border-left: 3px solid var(--karui); }
+.neighbour-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.neighbour-owner, .neighbour-meta { display: block; overflow-wrap: anywhere; }
+.neighbour-owner { margin-top: 4px; font-size: 12px; color: var(--text); }
+.neighbour-meta { margin-top: 3px; font-size: 11px; color: var(--muted); }
+.mini-strength { display: block; height: 3px; margin-top: 7px; background: #303039; border-radius: 3px; overflow: hidden; }
+.mini-strength > span { display: block; height: 100%; }
+@media (max-width: 600px) {
+  .intel-summary span { font-size: 9px; }
+  .intel-summary b { font-size: 17px; }
+}
