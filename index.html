@@ -33,17 +33,12 @@
   <button type="button" class="chip karui on" data-faction="Karui" aria-pressed="true">Karui</button>
   <label class="check"><input type="checkbox" id="edgesToggle" checked> Show borders</label>
   <input type="search" id="search" placeholder="Search account or castle #&hellip;" aria-label="Search account or castle number">
-  <span class="muted small">Node size = commanders &middot; opacity = strength &middot; dashed edge = contested border &middot; scroll to zoom, drag to pan</span>
+  <span class="muted small">Node size = commanders &middot; opacity = strength &middot; dashed edge = contested border</span>
 </div>
 
 <main class="layout">
   <section class="panel map-panel">
-    <div class="map-tools" role="group" aria-label="Atlas map navigation">
-      <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
-      <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
-      <button type="button" id="resetMap" aria-label="Reset map view" title="Reset map view">Reset</button>
-    </div>
-    <svg id="map" role="img" aria-label="Atlas castle map. Scroll to zoom and drag to pan."></svg>
+    <svg id="map" role="img" aria-label="Atlas castle map"></svg>
     <div id="mapMeta" class="muted small"></div>
   </section>
   <aside class="panel" id="detail" aria-live="polite"></aside>
