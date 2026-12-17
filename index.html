@@ -47,7 +47,14 @@
 <section class="grid3">
   <div class="panel">
     <h2>Territory over time</h2>
-    <canvas id="chart" height="220"></canvas>
+    <div class="chart-toolbar" role="group" aria-label="Chart time range">
+      <button type="button" class="range-chip on" data-range="all" aria-pressed="true">All</button>
+      <button type="button" class="range-chip" data-range="1" aria-pressed="false">1h</button>
+      <button type="button" class="range-chip" data-range="6" aria-pressed="false">6h</button>
+      <button type="button" class="range-chip" data-range="24" aria-pressed="false">24h</button>
+      <button type="button" class="range-chip" data-range="168" aria-pressed="false">7d</button>
+    </div>
+    <div class="chart-wrap"><canvas id="chart" height="220" aria-label="Faction territory history chart"></canvas><div id="chartTooltip" class="chart-tooltip hidden" role="status"></div></div>
     <p id="chartNote" class="muted small">Collecting snapshots via poller.ps1&hellip;</p>
   </div>
   <div class="panel">
@@ -55,7 +62,8 @@
     <ul id="feed" class="feed"></ul>
   </div>
   <div class="panel">
-    <h2>Top holders</h2>
+    <div class="list-heading"><h2>Top holders</h2>
+      <select id="holderSort" aria-label="Sort top holders"><option value="castles">Most castles</option><option value="commanders">Most commanders</option></select></div>
     <ol id="holders" class="holders"></ol>
     <h2 class="mt">Weakest castles</h2>
     <ul id="weakest" class="feed"></ul>
