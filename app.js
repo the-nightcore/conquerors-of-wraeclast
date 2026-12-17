@@ -1,5 +1,6 @@
 "use strict";
 const API_URL = "https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast";
+const UPDATE_WORKER_URL = "https://throbbing-salad-4b5c.oldonedude.workers.dev/";
 const FACTIONS = ["Ezomyte", "Maraketh", "Karui"];
 const COLORS = { Ezomyte: "#5eb1ff", Maraketh: "#ffb340", Karui: "#ff6b5e", Unknown: "#8a8a94" };
 const REFRESH_SECONDS = 60;
@@ -327,6 +328,22 @@ document.querySelectorAll(".chip").forEach((chip) => {
 $("edgesToggle").addEventListener("change", (e) => { state.showEdges = e.target.checked; renderMap(); });
 $("search").addEventListener("input", (e) => { state.search = e.target.value; renderMap(); });
 $("refreshBtn").addEventListener("click", () => refresh().catch(() => {}));
+$("requestUpdateBtn").addEventListener("click", async () => {
+  const button = $("requestUpdateBtn");
+  const status = $("updateStatus");
+  button.disabled = true;
+  status.textContent = "Requesting update…";
+  try {
+    const response = await fetch(UPDATE_WORKER_URL, { method: "POST" });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || `Request failed (HTTP ${response.status})`);
+    status.textContent = "Update queued on GitHub. Data will refresh after the workflow finishes.";
+  } catch (error) {
+    status.textContent = `Could not request update: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
 window.addEventListener("resize", renderChart);
 setInterval(() => {
   state.countdown--;
