@@ -4,6 +4,8 @@ const UPDATE_WORKER_URL = "https://throbbing-salad-4b5c.oldonedude.workers.dev/"
 const FACTIONS = ["Ezomyte", "Maraketh", "Karui"];
 const COLORS = { Ezomyte: "#5eb1ff", Maraketh: "#ffb340", Karui: "#ff6b5e", Unknown: "#8a8a94" };
 const REFRESH_SECONDS = 60;
+const UPDATE_COOLDOWN_SECONDS = 5 * 60;
+const UPDATE_COOLDOWN_KEY = "warMapUpdateCooldownUntil";
 const SVGNS = "http://www.w3.org/2000/svg";
 
 const state = {
@@ -328,22 +330,45 @@ document.querySelectorAll(".chip").forEach((chip) => {
 $("edgesToggle").addEventListener("change", (e) => { state.showEdges = e.target.checked; renderMap(); });
 $("search").addEventListener("input", (e) => { state.search = e.target.value; renderMap(); });
 $("refreshBtn").addEventListener("click", () => refresh().catch(() => {}));
+let updateCooldownUntil = 0;
+try {
+  updateCooldownUntil = Number(localStorage.getItem(UPDATE_COOLDOWN_KEY)) || 0;
+} catch { /* storage may be unavailable */ }
+
+function renderUpdateButton() {
+  const button = $("requestUpdateBtn");
+  const remaining = Math.max(0, Math.ceil((updateCooldownUntil - Date.now()) / 1000));
+  if (remaining > 0) {
+    button.disabled = true;
+    button.textContent = `Request data update (${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")})`;
+  } else {
+    button.disabled = false;
+    button.textContent = "Request data update";
+  }
+}
+
 $("requestUpdateBtn").addEventListener("click", async () => {
   const button = $("requestUpdateBtn");
   const status = $("updateStatus");
+  if (Date.now() < updateCooldownUntil) return;
   button.disabled = true;
+  button.textContent = "Requesting…";
   status.textContent = "Requesting update…";
   try {
     const response = await fetch(UPDATE_WORKER_URL, { method: "POST" });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error(result.error || `Request failed (HTTP ${response.status})`);
-    status.textContent = "Update queued on GitHub. Data will refresh after the workflow finishes.";
+    updateCooldownUntil = Date.now() + UPDATE_COOLDOWN_SECONDS * 1000;
+    try { localStorage.setItem(UPDATE_COOLDOWN_KEY, String(updateCooldownUntil)); } catch { /* in-memory cooldown still applies */ }
+    status.textContent = "Update queued. You can request another update when the 5-minute cooldown ends.";
   } catch (error) {
     status.textContent = `Could not request update: ${error.message}`;
   } finally {
-    button.disabled = false;
+    renderUpdateButton();
   }
 });
+renderUpdateButton();
+setInterval(renderUpdateButton, 1000);
 window.addEventListener("resize", renderChart);
 setInterval(() => {
   state.countdown--;
