@@ -12,7 +12,7 @@ const state = {
   castles: [], byIndex: new Map(), meta: null, source: "",
   selected: null, showEdges: true, search: "",
   filters: { Ezomyte: true, Maraketh: true, Karui: true },
-  territory: [], events: [], chartRange: "all", chartHover: null, countdown: REFRESH_SECONDS,
+  territory: [], events: [], chartRange: "all", chartHover: null, refreshing: false, countdown: REFRESH_SECONDS,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -74,11 +74,23 @@ async function loadAux() {
   }
 }
 async function refresh() {
-  await loadAux();
-  await loadCastles();
-  state.byIndex = new Map(state.castles.map((c) => [c.index, c]));
-  renderAll();
+  if (state.refreshing) return;
+  state.refreshing = true;
   state.countdown = REFRESH_SECONDS;
+  const button = $("refreshBtn");
+  button.disabled = true;
+  button.textContent = "Refreshing…";
+  try {
+    await loadAux();
+    await loadCastles();
+    state.byIndex = new Map(state.castles.map((c) => [c.index, c]));
+    renderAll();
+  } finally {
+    state.refreshing = false;
+    state.countdown = REFRESH_SECONDS;
+    button.disabled = false;
+    button.textContent = "Refresh now";
+  }
 }
 
 // ---------- stats ----------
@@ -115,7 +127,7 @@ function renderStats() {
     <div class="row"><span>At 0 strength</span><b>${zero}</b></div>
     <div class="row"><span>Flagged (attack/blood moon)</span><b>${flagged}</b></div></div>`;
   box.innerHTML = html;
-  $("lastUpdate").textContent = state.meta?.last_update ? `Last update ${fmtTime(state.meta.last_update)} UTC` : "Last update unknown";
+  $("lastUpdate").textContent = state.meta?.last_update ? `Last update ${fmtTime(state.meta.last_update)}` : "Last update unknown";
   $("source").textContent = state.source || "api";
 }
 
@@ -222,7 +234,7 @@ function renderDetail() {
     </div>
     <dl class="kv">
       <dt>Atlas block</dt><dd>(${c.block_x}, ${c.block_y})</dd>
-      <dt>Captured</dt><dd>${fmtTime(c.captured)} UTC <span class="muted">(${ago(c.captured) || "age unknown"})</span></dd>
+      <dt>Captured</dt><dd>${fmtTime(c.captured)} <span class="muted">(${ago(c.captured) || "age unknown"})</span></dd>
       <dt>Flags</dt><dd>${flags.length ? flags.map(esc).join(", ") : "None"}</dd>
     </dl>
     <div class="strength-heading"><b>Relative strength</b><span class="strength-value ${strengthClass}">${strengthLabel} · ${strength.toFixed(1)}%</span></div>
@@ -297,7 +309,7 @@ function renderFeed() {
     ul.innerHTML = [...state.castles].sort((a, b) => String(b.captured).localeCompare(String(a.captured))).slice(0, 12).map((c) =>
       `<li><button type="button" class="link" data-select="${c.index}">#${c.index}</button>
        <span class="faction-tag ${esc(c.faction)}-t">${esc(c.faction)}</span> · ${esc(c.account)}<br>
-       <span class="muted small">${fmtTime(c.captured)} UTC (${ago(c.captured)}) · ${((c.relative_strength || 0) * 100).toFixed(0)}% · ${fmt(c.commanders || 0)} cmd</span></li>`).join("");
+       <span class="muted small">${fmtTime(c.captured)} (${ago(c.captured)}) · ${((c.relative_strength || 0) * 100).toFixed(0)}% · ${fmt(c.commanders || 0)} cmd</span></li>`).join("");
   }
 }
 
@@ -391,10 +403,7 @@ $("chart").addEventListener("mousemove", (event) => {
     if (d < distance) { distance = d; nearest = i; }
   });
   state.chartHover = nearest;
-  const ctx = $("chart").getContext("2d");
-  const dpr = window.devicePixelRatio || 1;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawChartHover(ctx, nearest);
+  renderChart();
 });
 $("chart").addEventListener("mouseleave", () => {
   state.chartHover = null;
