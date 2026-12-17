@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conquerors of Wraeclast — Live War Map</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Conquerors of Wraeclast</h1>
+    <p class="sub">Path of Exile 2 &mdash; live castle war map &amp; tracker</p>
+  </div>
+  <div class="refresh-box">
+    <div id="lastUpdate" class="muted">Loading&hellip;</div>
+    <div class="muted small">Source: <span id="source">api</span> &middot; auto-refresh in <span id="refreshIn">60</span>s</div>
+    <button id="refreshBtn" type="button">Refresh now</button>
+  </div>
+</header>
+
+<div id="errorBanner" class="error hidden"></div>
+
+<section id="stats" class="stats" aria-label="Faction standings"></section>
+
+<div class="controls" role="group" aria-label="Map filters">
+  <button type="button" class="chip ezomyte on" data-faction="Ezomyte" aria-pressed="true">Ezomyte</button>
+  <button type="button" class="chip maraketh on" data-faction="Maraketh" aria-pressed="true">Maraketh</button>
+  <button type="button" class="chip karui on" data-faction="Karui" aria-pressed="true">Karui</button>
+  <label class="check"><input type="checkbox" id="edgesToggle" checked> Show borders</label>
+  <input type="search" id="search" placeholder="Search account&hellip;" aria-label="Search account">
+  <span class="muted small">Node size = commanders &middot; opacity = relative strength &middot; red dashed edge = contested border</span>
+</div>
+
+<main class="layout">
+  <section class="panel map-panel">
+    <svg id="map" role="img" aria-label="Atlas castle map"></svg>
+    <div id="mapMeta" class="muted small"></div>
+  </section>
+  <aside class="panel" id="detail" aria-live="polite"></aside>
+</main>
+
+<section class="grid3">
+  <div class="panel">
+    <h2>Territory over time</h2>
+    <canvas id="chart" height="220"></canvas>
+    <p id="chartNote" class="muted small">Collecting snapshots via poller.ps1&hellip;</p>
+  </div>
+  <div class="panel">
+    <h2 id="feedTitle">Recent captures</h2>
+    <ul id="feed" class="feed"></ul>
+  </div>
+  <div class="panel">
+    <h2>Top holders</h2>
+    <ol id="holders" class="holders"></ol>
+    <h2 class="mt">Weakest castles</h2>
+    <ul id="weakest" class="feed"></ul>
+  </div>
+</section>
+
+<footer class="muted small">
+  Data: <a href="https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast">web.poecdn.com/api/endgame-castles</a>
+  &middot; Run <code>poller.ps1</code> alongside <code>serve.ps1</code> to record history &mdash; the API only keeps current state.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
