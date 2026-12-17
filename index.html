@@ -15,7 +15,11 @@
   <div class="refresh-box">
     <div id="lastUpdate" class="muted">Loading&hellip;</div>
     <div class="muted small">Source: <span id="source">api</span> &middot; auto-refresh in <span id="refreshIn">60</span>s</div>
-    <button id="refreshBtn" type="button">Refresh now</button>
+    <div class="update-actions">
+      <button id="requestUpdateBtn" type="button">Request data update</button>
+      <button id="refreshBtn" type="button">Refresh now</button>
+    </div>
+    <div id="updateStatus" class="muted small" role="status" aria-live="polite"></div>
   </div>
 </header>
 
