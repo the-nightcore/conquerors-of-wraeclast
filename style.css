@@ -47,17 +47,27 @@ input[type="search"] { background: var(--panel); color: var(--text); border: 1px
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
 .map-panel { padding: 8px; }
-#map { width: 100%; height: auto; display: block; background:
-  radial-gradient(ellipse at 50% 40%, #17171f 0%, #0d0d12 70%); border-radius: 8px; }
+#map { width: 100%; height: auto; display: block; background: #000; border-radius: 8px;
+  touch-action: none; cursor: grab; }
+#map.dragging { cursor: grabbing; user-select: none; }
+.map-panel { position: relative; overflow: hidden; }
+.map-tools { position: absolute; z-index: 2; top: 16px; right: 16px; display: flex; gap: 5px; }
+.map-tools button { min-width: 32px; min-height: 30px; padding: 4px 9px; background: #111;
+  border-color: #383838; color: #d8c18d; font-size: 13px; }
+.map-tools button:hover { border-color: var(--gold); background: #1b1b1b; }
+.map-tools button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.edge { pointer-events: none; }
+.castle.selected .halo { stroke: #fff !important; stroke-width: .13; opacity: 1 !important; }
+.castle.selected .core { stroke: #fff; stroke-width: .13; filter: drop-shadow(0 0 .12px #fff); }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 12px; padding: 12px 22px; }
 footer { padding: 0 22px 20px; }
 .castle { cursor: pointer; outline: none; }
-.castle .core { stroke: #0b0b0f; stroke-width: .045; }
+.castle .core { stroke: #000; stroke-width: .045; }
 .castle .halo { fill: none; stroke-width: .05; }
 .castle.selected .core { stroke: #fff; stroke-width: .1; }
 .castle.dim { opacity: .07; pointer-events: none; }
-.castle text { fill: #0b0b0f; font-size: .34px; font-weight: 700; text-anchor: middle;
+.castle text { fill: #000; font-size: .34px; font-weight: 700; text-anchor: middle;
   dominant-baseline: central; pointer-events: none; }
 .edge { stroke: #3a3a46; stroke-width: .055; opacity: .8; }
 .edge.contested { stroke: var(--karui); stroke-width: .07; stroke-dasharray: .22 .14; opacity: .55; }
