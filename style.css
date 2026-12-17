@@ -79,3 +79,9 @@ footer { padding: 0 22px 20px; }
 .faction-tag { font-weight: 700; }
 .Ezomyte-t { color: var(--ezomyte); } .Maraketh-t { color: var(--maraketh); } .Karui-t { color: var(--karui); }
 #chart { width: 100%; height: 220px; display: block; }
+
+
+.update-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+#requestUpdateBtn { border-color: var(--gold); color: var(--gold); }
+#requestUpdateBtn:disabled { opacity: .6; cursor: wait; }
+#updateStatus { max-width: 310px; text-align: right; }
