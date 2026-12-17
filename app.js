@@ -126,6 +126,18 @@ function renderStats() {
     <div class="row"><span>Frontline castles</span><b>${frontline}</b></div>
     <div class="row"><span>At 0 strength</span><b>${zero}</b></div>
     <div class="row"><span>Flagged (attack/blood moon)</span><b>${flagged}</b></div></div>`;
+  const history = [...state.territory].filter((p) => p && p.t).sort((a, b) => new Date(a.t) - new Date(b.t));
+  let momentum = '<span class="muted">Baseline building</span>';
+  if (history.length >= 2) {
+    const previous = history[history.length - 2], latest = history[history.length - 1];
+    const shifts = FACTIONS.map((f) => ({ faction: f, delta: (Number(latest[f]) || 0) - (Number(previous[f]) || 0) }))
+      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+    const leader = shifts[0];
+    momentum = leader && leader.delta !== 0
+      ? `<span class="${esc(leader.faction)}-t">${esc(leader.faction)}</span> <b>${leader.delta > 0 ? "+" : ""}${fmt(leader.delta)}</b> castles since previous snapshot`
+      : '<span class="muted">No territory change in latest interval</span>';
+  }
+  html += `<div class="stat-card momentum-card"><h3>Territory momentum</h3><div class="momentum-value">${momentum}</div><div class="row"><span>Comparison</span><b>${history.length >= 2 ? "Last two snapshots" : "Awaiting history"}</b></div></div>`;
   box.innerHTML = html;
   $("lastUpdate").textContent = state.meta?.last_update ? `Last update ${fmtTime(state.meta.last_update)}` : "Last update unknown";
   $("source").textContent = state.source || "api";
