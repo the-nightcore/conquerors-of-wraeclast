@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Conquerors of Wraeclast — Live War Map
 
 A live war map + history tracker for the **Path of Exile 2: Conquerors of Wraeclast** API
@@ -54,13 +54,6 @@ logic to refresh `data/`, and the static `index.html`+`style.css`+`app.js`
 are served next to it (`app.js` falls back to `data/latest.json` when
 `/api/castles` is absent). A Cloudflare Worker / GitHub Action can do the polling.
 
-## Ideas to extend
-
-- Discord webhook alerts (castle under attack, your faction loses one, strength → 0)
-- "Weakest enemy castle adjacent to me" target finder + chokepoint analysis on the adjacency graph
-- Timelapse replay from `snapshots.jsonl`
-- Capture predictor (neighbour pressure vs strength/commanders), backtested on recorded flips
-=======
 # conquerors-of-wraeclast
 conquerors-of-wraeclast
 >>>>>>> e88da044b32450dc3fee511aaf184170eb8f4bb3
