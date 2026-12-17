@@ -48,7 +48,6 @@ input[type="search"] { background: var(--panel); color: var(--text); border: 1px
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
 .map-panel { padding: 8px; }
 #map { width: 100%; height: auto; display: block; background: #000; border-radius: 7px; }
-#map.dragging { cursor: grabbing; user-select: none; }
 .edge { pointer-events: none; }
 .castle.selected .halo { stroke: #fff !important; stroke-width: .13; opacity: 1 !important; }
 .castle.selected .core { stroke: #fff; stroke-width: .13; filter: drop-shadow(0 0 .12px #fff); }
@@ -243,4 +242,16 @@ footer { padding-top: 4px; }
 @media (max-width: 600px) {
   .chart-toolbar { justify-content: flex-start; }
   .range-chip { padding: 4px 8px; }
+}
+
+
+/* Stage 5 — accessibility and interaction polish */
+button:disabled { opacity: .55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
