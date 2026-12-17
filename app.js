@@ -183,31 +183,56 @@ function renderDetail() {
   if (!c) {
     const top = [...state.castles].sort((a, b) => (b.commanders || 0) - (a.commanders || 0))[0];
     box.innerHTML = `<h2>Castle intel</h2>
-      <p class="muted">Click any castle on the Atlas to inspect its owner, strength, garrison and neighbours.</p>
+      <p class="muted">Select a castle on the atlas to inspect its garrison, strength and nearby territory.</p>
       ${top ? `<p><b>Largest garrison:</b> castle <button type="button" class="link" data-select="${top.index}">#${top.index}</button>
         — <span class="faction-tag ${esc(top.faction)}-t">${esc(top.faction)}</span> holds <b>${fmt(top.commanders)}</b> commanders.</p>` : ""}
-      <p class="muted small">Pink dashed borders are contested frontlines. Pulsing white rings mean a flag is set (blood moon / under attack).</p>`;
+      <p class="muted small">Neighbour information is based on the API's adjacent-castle list. Dashed borders mark faction boundaries.</p>`;
     return;
   }
+
   const adj = (c.adjacent_castle_indices || []).map((i) => state.byIndex.get(i)).filter(Boolean);
+  const friendly = adj.filter((o) => o.faction === c.faction);
+  const hostile = adj.filter((o) => o.faction !== c.faction);
   const flags = flagsOf(c);
+  const strength = Math.max(0, Math.min(100, (Number(c.relative_strength) || 0) * 100));
+  const strengthLabel = strength < 25 ? "Low" : strength < 65 ? "Moderate" : "High";
+  const strengthClass = strength < 25 ? "low" : strength < 65 ? "medium" : "high";
+  const neighbourCards = adj
+    .sort((a, b) => (a.faction === c.faction ? 1 : 0) - (b.faction === c.faction ? 1 : 0))
+    .map((o) => {
+      const isHostile = o.faction !== c.faction;
+      const pct = Math.max(0, Math.min(100, (Number(o.relative_strength) || 0) * 100));
+      return `<button type="button" class="neighbour-card ${isHostile ? "hostile" : "friendly"}" data-select="${o.index}" aria-label="Open castle ${o.index}, ${esc(o.faction)}">
+        <span class="neighbour-top"><b>#${o.index}</b><span class="faction-tag ${esc(o.faction)}-t">${esc(o.faction)}</span></span>
+        <span class="neighbour-owner">${esc(o.account || "Unknown owner")}</span>
+        <span class="neighbour-meta">${fmt(o.commanders || 0)} commanders · ${pct.toFixed(0)}% strength</span>
+        <span class="mini-strength"><span style="width:${pct}%;background:${colorOf(o.faction)}"></span></span>
+      </button>`;
+    }).join("");
+
   box.innerHTML = `
     <div class="detail-head"><span class="dot" style="background:${colorOf(c.faction)}"></span>
       <h2 style="margin:0">Castle #${c.index}</h2>
       <span class="faction-tag ${esc(c.faction)}-t">${esc(c.faction)}</span></div>
+    <div class="owner-line">${esc(c.account || "Unknown owner")}</div>
+    <div class="intel-summary">
+      <div><span>Friendly neighbours</span><b class="friendly-count">${friendly.length}</b></div>
+      <div><span>Hostile neighbours</span><b class="hostile-count">${hostile.length}</b></div>
+      <div><span>Garrison</span><b>${fmt(c.commanders || 0)}</b></div>
+    </div>
     <dl class="kv">
-      <dt>Owner account</dt><dd>${esc(c.account)}</dd>
       <dt>Atlas block</dt><dd>(${c.block_x}, ${c.block_y})</dd>
-      <dt>Captured</dt><dd>${fmtTime(c.captured)} UTC <span class="muted">(${ago(c.captured)})</span></dd>
-      <dt>Commanders</dt><dd>${fmt(c.commanders || 0)}</dd>
-      <dt>Relative strength</dt><dd>${((c.relative_strength || 0) * 100).toFixed(1)}%</dd>
-      <dt>Flags</dt><dd>${flags.length ? flags.map(esc).join(", ") : "none"}</dd>
+      <dt>Captured</dt><dd>${fmtTime(c.captured)} UTC <span class="muted">(${ago(c.captured) || "age unknown"})</span></dd>
+      <dt>Flags</dt><dd>${flags.length ? flags.map(esc).join(", ") : "None"}</dd>
     </dl>
-    <div class="strength-bar"><div style="width:${((c.relative_strength || 0) * 100).toFixed(1)}%"></div></div>
-    <h2 style="font-size:15px;margin-bottom:6px">Adjacent castles (${adj.length})</h2>
-    <div class="adj">${adj.map((o) =>
-      `<button type="button" data-select="${o.index}">#${o.index} <span class="faction-tag ${esc(o.faction)}-t">${esc(o.faction)}</span></button>`).join("") || '<span class="muted">None known</span>'}
-    </div>`;
+    <div class="strength-heading"><b>Relative strength</b><span class="strength-value ${strengthClass}">${strengthLabel} · ${strength.toFixed(1)}%</span></div>
+    <div class="strength-bar ${strengthClass}"><div style="width:${strength.toFixed(1)}%"></div></div>
+    <div class="neighbour-heading"><h2>Adjacent castles</h2><span class="muted small">${adj.length} connected</span></div>
+    <div class="adj-summary">
+      <span class="friendly-key">${friendly.length} friendly</span>
+      <span class="hostile-key">${hostile.length} opposing faction</span>
+    </div>
+    <div class="neighbour-list">${neighbourCards || '<span class="muted small">No adjacent castles reported.</span>'}</div>`;
 }
 
 // ---------- side panels ----------
