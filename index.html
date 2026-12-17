@@ -3,18 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conquerors of Wraeclast — Live War Map</title>
+<title>Wraeclast War Room — Conquerors of Wraeclast</title>
+<meta name="theme-color" content="#070707">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div>
-    <h1>Conquerors of Wraeclast</h1>
-    <p class="sub">Path of Exile 2 &mdash; live castle war map &amp; tracker</p>
+<header class="war-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">W</div>
+    <div class="brand-copy">
+      <div class="eyebrow">ATLAS INTELLIGENCE · CAMPAIGN MONITOR</div>
+      <h1>Wraeclast <span>War Room</span></h1>
+      <p class="sub">Conquerors of Wraeclast <i></i> Path of Exile 2</p>
+    </div>
   </div>
   <div class="refresh-box">
     <div id="lastUpdate" class="muted">Loading&hellip;</div>
-    <div class="muted small">Source: <span id="source">api</span> &middot; auto-refresh in <span id="refreshIn">60</span>s</div>
+    <div class="muted small">Source: <span id="source">api</span> &middot; next refresh in <span id="refreshIn">60</span>s</div>
     <div class="update-actions">
       <button id="requestUpdateBtn" type="button">Request data update</button>
       <button id="refreshBtn" type="button">Refresh now</button>
@@ -23,56 +28,79 @@
   </div>
 </header>
 
-<div id="errorBanner" class="error hidden"></div>
-
-<section id="stats" class="stats" aria-label="Faction standings"></section>
-
-<div class="controls" role="group" aria-label="Map filters">
-  <button type="button" class="chip ezomyte on" data-faction="Ezomyte" aria-pressed="true">Ezomyte</button>
-  <button type="button" class="chip maraketh on" data-faction="Maraketh" aria-pressed="true">Maraketh</button>
-  <button type="button" class="chip karui on" data-faction="Karui" aria-pressed="true">Karui</button>
-  <label class="check"><input type="checkbox" id="edgesToggle" checked> Show borders</label>
-  <input type="search" id="search" placeholder="Search account or castle #&hellip;" aria-label="Search account or castle number">
-  <span class="muted small">Node size = commanders &middot; opacity = strength &middot; dashed edge = contested border</span>
+<div class="campaign-intro">
+  <div>
+    <div class="eyebrow"><span class="status-light"></span> LIVE CAMPAIGN INTELLIGENCE</div>
+    <h2>Control of the Atlas</h2>
+    <p>Territory, strongholds and faction movements across Wraeclast.</p>
+  </div>
+  <div class="intro-mark" aria-hidden="true">III <span>FACTIONS</span></div>
 </div>
 
-<main class="layout">
-  <section class="panel map-panel">
-    <svg id="map" role="img" aria-label="Atlas castle map"></svg>
-    <div id="mapMeta" class="muted small"></div>
-  </section>
-  <aside class="panel" id="detail" aria-live="polite"></aside>
-</main>
+<div id="errorBanner" class="error hidden"></div>
 
-<section class="grid3">
-  <div class="panel">
-    <h2>Territory over time</h2>
-    <div class="chart-toolbar" role="group" aria-label="Chart time range">
-      <button type="button" class="range-chip on" data-range="all" aria-pressed="true">All</button>
-      <button type="button" class="range-chip" data-range="1" aria-pressed="false">1h</button>
-      <button type="button" class="range-chip" data-range="6" aria-pressed="false">6h</button>
-      <button type="button" class="range-chip" data-range="24" aria-pressed="false">24h</button>
-      <button type="button" class="range-chip" data-range="168" aria-pressed="false">7d</button>
+<section class="overview-section" aria-label="Faction standings">
+  <div class="section-kicker"><span>01</span> FACTION LEDGER <i></i><span class="section-note">CURRENT TERRITORY CONTROL</span></div>
+  <div id="stats" class="stats"></div>
+</section>
+
+<section class="atlas-section" aria-label="Atlas command table">
+  <div class="section-kicker"><span>02</span> ATLAS COMMAND TABLE <i></i><span class="section-note">SELECT A STRONGHOLD TO INSPECT</span></div>
+  <div class="controls" role="group" aria-label="Map filters">
+    <div class="filter-set">
+      <button type="button" class="chip ezomyte on" data-faction="Ezomyte" aria-pressed="true">Ezomyte</button>
+      <button type="button" class="chip maraketh on" data-faction="Maraketh" aria-pressed="true">Maraketh</button>
+      <button type="button" class="chip karui on" data-faction="Karui" aria-pressed="true">Karui</button>
     </div>
-    <div class="chart-wrap"><canvas id="chart" height="220" aria-label="Faction territory history chart"></canvas><div id="chartTooltip" class="chart-tooltip hidden" role="status"></div></div>
-    <p id="chartNote" class="muted small">Collecting snapshots via poller.ps1&hellip;</p>
+    <label class="check"><input type="checkbox" id="edgesToggle" checked> Show borders</label>
+    <input type="search" id="search" placeholder="Find account or castle #&hellip;" aria-label="Search account or castle number">
+    <span class="muted small control-hint">Node size: garrison &middot; opacity: strength</span>
   </div>
-  <div class="panel">
-    <h2 id="feedTitle">Recent captures</h2>
-    <ul id="feed" class="feed"></ul>
-  </div>
-  <div class="panel">
-    <div class="list-heading"><h2>Top holders</h2>
-      <select id="holderSort" aria-label="Sort top holders"><option value="castles">Most castles</option><option value="commanders">Most commanders</option></select></div>
-    <ol id="holders" class="holders"></ol>
-    <h2 class="mt">Weakest castles</h2>
-    <ul id="weakest" class="feed"></ul>
+  <main class="layout">
+    <section class="panel map-panel">
+      <div class="panel-heading">
+        <div><div class="panel-kicker">TERRITORY NETWORK</div><h2>Atlas overview</h2></div>
+        <span class="map-legend"><i class="legend-dot ez"></i> Ezomyte <i class="legend-dot ma"></i> Maraketh <i class="legend-dot ka"></i> Karui</span>
+      </div>
+      <svg id="map" role="img" aria-label="Atlas castle map"></svg>
+      <div id="mapMeta" class="muted small map-meta"></div>
+    </section>
+    <aside class="panel dossier-panel" id="detail" aria-live="polite"></aside>
+  </main>
+</section>
+
+<section class="analytics-section">
+  <div class="section-kicker"><span>03</span> WAR CHRONOLOGY <i></i><span class="section-note">HISTORY & FORCE DISTRIBUTION</span></div>
+  <div class="grid3">
+    <div class="panel analytics-panel">
+      <div class="panel-heading"><div><div class="panel-kicker">TERRITORY TRENDS</div><h2>Balance of power</h2></div></div>
+      <div class="chart-toolbar" role="group" aria-label="Chart time range">
+        <button type="button" class="range-chip on" data-range="all" aria-pressed="true">All</button>
+        <button type="button" class="range-chip" data-range="1" aria-pressed="false">1h</button>
+        <button type="button" class="range-chip" data-range="6" aria-pressed="false">6h</button>
+        <button type="button" class="range-chip" data-range="24" aria-pressed="false">24h</button>
+        <button type="button" class="range-chip" data-range="168" aria-pressed="false">7d</button>
+      </div>
+      <div class="chart-wrap"><canvas id="chart" height="220" aria-label="Faction territory history chart"></canvas><div id="chartTooltip" class="chart-tooltip hidden" role="status"></div></div>
+      <p id="chartNote" class="muted small">Collecting snapshots via poller.ps1&hellip;</p>
+    </div>
+    <div class="panel analytics-panel">
+      <div class="panel-heading"><div><div class="panel-kicker">BATTLEFIELD REPORT</div><h2 id="feedTitle">Recent captures</h2></div></div>
+      <ul id="feed" class="feed"></ul>
+    </div>
+    <div class="panel analytics-panel">
+      <div class="list-heading"><div><div class="panel-kicker">POWER & PRESENCE</div><h2>Leading accounts</h2></div>
+        <select id="holderSort" aria-label="Sort top holders"><option value="castles">Most castles</option><option value="commanders">Most commanders</option></select></div>
+      <ol id="holders" class="holders"></ol>
+      <div class="subsection-heading"><span>VULNERABLE STRONGHOLDS</span></div>
+      <ul id="weakest" class="feed"></ul>
+    </div>
   </div>
 </section>
 
-<footer class="muted small">
-  Data: <a href="https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast">web.poecdn.com/api/endgame-castles</a>
-  &middot; Run <code>poller.ps1</code> alongside <code>serve.ps1</code> to record history &mdash; the API only keeps current state.
+<footer class="site-footer muted small">
+  <span>WRAECLAST WAR ROOM</span>
+  <span>Data: <a href="https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast">PoE endgame-castles API</a> &middot; History depends on recorded poller snapshots.</span>
 </footer>
 <script src="app.js"></script>
 </body>
