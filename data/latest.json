@@ -7,8 +7,8 @@
       "captured": "2026-12-27T23:31:45Z",
       "faction": "Karui",
       "account": "mitsurugi4321#7957",
-      "relative_strength": 0.964717,
-      "commanders": 95,
+      "relative_strength": 0.96427,
+      "commanders": 94,
       "adjacent_castle_indices": [
         34,
         43,
@@ -25,7 +25,7 @@
       "faction": "Ezomyte",
       "account": "defmaxou#6096",
       "relative_strength": 1,
-      "commanders": 1464,
+      "commanders": 1461,
       "adjacent_castle_indices": [
         91,
         50
@@ -40,7 +40,7 @@
       "faction": "Maraketh",
       "account": "Yosssu#2536",
       "relative_strength": 1,
-      "commanders": 686,
+      "commanders": 684,
       "adjacent_castle_indices": [
         9,
         85,
@@ -58,7 +58,7 @@
       "faction": "Karui",
       "account": "zhenya_unbegaun#4090",
       "relative_strength": 1,
-      "commanders": 298,
+      "commanders": 299,
       "adjacent_castle_indices": [
         23,
         90,
@@ -76,7 +76,7 @@
       "faction": "Maraketh",
       "account": "Zukito_09#4458",
       "relative_strength": 1,
-      "commanders": 320,
+      "commanders": 322,
       "adjacent_castle_indices": [
         7,
         93,
@@ -112,7 +112,7 @@
       "captured": "2026-12-28T07:32:24Z",
       "faction": "Ezomyte",
       "account": "antz#8140",
-      "relative_strength": 0.967701,
+      "relative_strength": 0.968013,
       "commanders": 24,
       "adjacent_castle_indices": [
         73,
@@ -147,12 +147,14 @@
       "faction": "Maraketh",
       "account": "AsterixLeGaulois#3480",
       "relative_strength": 1,
-      "commanders": 597,
+      "commanders": 598,
       "adjacent_castle_indices": [
         18,
         7
       ],
-      "flags": {}
+      "flags": {
+        "UnderAttack": true
+      }
     },
     {
       "index": 9,
@@ -177,7 +179,7 @@
       "captured": "2026-12-27T11:35:46Z",
       "faction": "Maraketh",
       "account": "ranny#3548",
-      "relative_strength": 0.883411,
+      "relative_strength": 0.882964,
       "commanders": 290,
       "adjacent_castle_indices": [
         9,
@@ -195,7 +197,7 @@
       "faction": "Ezomyte",
       "account": "udifog#4855",
       "relative_strength": 1,
-      "commanders": 188,
+      "commanders": 189,
       "adjacent_castle_indices": [
         89,
         12,
@@ -290,7 +292,7 @@
       "faction": "Ezomyte",
       "account": "ninjagod#6931",
       "relative_strength": 1,
-      "commanders": 115,
+      "commanders": 114,
       "adjacent_castle_indices": [
         61
       ],
@@ -304,7 +306,7 @@
       "faction": "Maraketh",
       "account": "Hawk39#6415",
       "relative_strength": 1,
-      "commanders": 8467,
+      "commanders": 8455,
       "adjacent_castle_indices": [
         8
       ],
@@ -333,7 +335,7 @@
       "faction": "Ezomyte",
       "account": "LightningNorth#4664",
       "relative_strength": 1,
-      "commanders": 100,
+      "commanders": 99,
       "adjacent_castle_indices": [
         54,
         51,
@@ -366,7 +368,7 @@
       "faction": "Maraketh",
       "account": "OrangeLobo#4535",
       "relative_strength": 1,
-      "commanders": 80,
+      "commanders": 82,
       "adjacent_castle_indices": [
         13,
         67,
@@ -421,7 +423,7 @@
       "faction": "Ezomyte",
       "account": "BenjiJax#6821",
       "relative_strength": 1,
-      "commanders": 139,
+      "commanders": 141,
       "adjacent_castle_indices": [
         33,
         81,
@@ -455,7 +457,7 @@
       "faction": "Maraketh",
       "account": "HoeHeff#3239",
       "relative_strength": 1,
-      "commanders": 77,
+      "commanders": 76,
       "adjacent_castle_indices": [
         42,
         53,
@@ -473,7 +475,7 @@
       "captured": "2026-12-28T08:27:19Z",
       "faction": "Karui",
       "account": "bjaved#5672",
-      "relative_strength": 0.963132,
+      "relative_strength": 0.96179,
       "commanders": 1,
       "adjacent_castle_indices": [
         70,
@@ -491,7 +493,7 @@
       "captured": "2026-12-28T06:45:19Z",
       "faction": "Maraketh",
       "account": "yakanzz#0161",
-      "relative_strength": 0.97574,
+      "relative_strength": 0.975293,
       "commanders": 8,
       "adjacent_castle_indices": [
         99,
@@ -526,7 +528,7 @@
       "faction": "Maraketh",
       "account": "spazzfragg#4664",
       "relative_strength": 1,
-      "commanders": 241,
+      "commanders": 242,
       "adjacent_castle_indices": [
         93,
         4,
@@ -573,7 +575,7 @@
       "captured": "2026-12-27T19:08:47Z",
       "faction": "Karui",
       "account": "stormspirid#7456",
-      "relative_strength": 0.877273,
+      "relative_strength": 0.876826,
       "commanders": 44,
       "adjacent_castle_indices": [
         0,
@@ -623,7 +625,7 @@
       "faction": "Ezomyte",
       "account": "spidy85x#8419",
       "relative_strength": 1,
-      "commanders": 67,
+      "commanders": 69,
       "adjacent_castle_indices": [
         77,
         44,
@@ -657,7 +659,7 @@
       "faction": "Ezomyte",
       "account": "dfgw0w#2967",
       "relative_strength": 1,
-      "commanders": 92,
+      "commanders": 93,
       "adjacent_castle_indices": [
         94,
         78,
@@ -673,7 +675,7 @@
       "captured": "2026-12-28T06:28:37Z",
       "faction": "Karui",
       "account": "Lollipaw#9847",
-      "relative_strength": 0.933442,
+      "relative_strength": 0.9321,
       "commanders": 7,
       "adjacent_castle_indices": [
         47,
@@ -689,8 +691,8 @@
       "captured": "2026-12-28T07:06:08Z",
       "faction": "Maraketh",
       "account": "ThatWhiskyGuy#6963",
-      "relative_strength": 0.942973,
-      "commanders": 11,
+      "relative_strength": 0.94163,
+      "commanders": 13,
       "adjacent_castle_indices": [
         99,
         46,
@@ -763,7 +765,7 @@
       "captured": "2026-12-28T04:21:05Z",
       "faction": "Karui",
       "account": "Kyliad#0233",
-      "relative_strength": 0.756245,
+      "relative_strength": 0.753115,
       "commanders": 24,
       "adjacent_castle_indices": [
         19,
@@ -782,7 +784,7 @@
       "captured": "2026-12-28T07:07:01Z",
       "faction": "Karui",
       "account": "Dsfarblarwaggle#7862",
-      "relative_strength": 0.90507,
+      "relative_strength": 0.902832,
       "commanders": 3,
       "adjacent_castle_indices": [
         41,
@@ -799,7 +801,7 @@
       "faction": "Ezomyte",
       "account": "Madimonster#3479",
       "relative_strength": 1,
-      "commanders": 64,
+      "commanders": 65,
       "adjacent_castle_indices": [
         40,
         61
@@ -814,7 +816,7 @@
       "faction": "Karui",
       "account": "Tim#8163",
       "relative_strength": 1,
-      "commanders": 257,
+      "commanders": 259,
       "adjacent_castle_indices": [
         55,
         68,
@@ -831,7 +833,7 @@
       "faction": "Ezomyte",
       "account": "Able7915#4515",
       "relative_strength": 1,
-      "commanders": 152,
+      "commanders": 153,
       "adjacent_castle_indices": [
         71,
         44,
@@ -850,7 +852,7 @@
       "faction": "Ezomyte",
       "account": "Igotforce#3811",
       "relative_strength": 1,
-      "commanders": 134,
+      "commanders": 133,
       "adjacent_castle_indices": [
         16,
         81,
@@ -868,7 +870,7 @@
       "faction": "Ezomyte",
       "account": "kayou11#2872",
       "relative_strength": 1,
-      "commanders": 67,
+      "commanders": 68,
       "adjacent_castle_indices": [
         54,
         78,
@@ -924,7 +926,7 @@
       "faction": "Ezomyte",
       "account": "vocayear#0309",
       "relative_strength": 1,
-      "commanders": 90,
+      "commanders": 89,
       "adjacent_castle_indices": [
         20,
         51,
@@ -939,8 +941,8 @@
       "captured": "2026-12-26T22:00:08Z",
       "faction": "Karui",
       "account": "dukexu0314#8441",
-      "relative_strength": 0.815436,
-      "commanders": 171,
+      "relative_strength": 0.814989,
+      "commanders": 172,
       "adjacent_castle_indices": [
         48,
         43,
@@ -957,7 +959,7 @@
       "faction": "Ezomyte",
       "account": "JohnPoe#8083",
       "relative_strength": 1,
-      "commanders": 790,
+      "commanders": 791,
       "adjacent_castle_indices": [
         21,
         57,
@@ -972,8 +974,8 @@
       "captured": "2026-12-28T01:05:38Z",
       "faction": "Karui",
       "account": "Glacialx#1196",
-      "relative_strength": 0.852646,
-      "commanders": 30,
+      "relative_strength": 0.851303,
+      "commanders": 31,
       "adjacent_castle_indices": [
         56,
         64,
@@ -1009,7 +1011,7 @@
       "faction": "Karui",
       "account": "SensaçãoDeDesespero#4682",
       "relative_strength": 1,
-      "commanders": 91,
+      "commanders": 92,
       "adjacent_castle_indices": [
         63,
         64,
@@ -1060,7 +1062,7 @@
       "faction": "Karui",
       "account": "ChipperW#6121",
       "relative_strength": 1,
-      "commanders": 446,
+      "commanders": 449,
       "adjacent_castle_indices": [
         30,
         59,
@@ -1099,7 +1101,7 @@
       "faction": "Karui",
       "account": "Realyn#1392",
       "relative_strength": 1,
-      "commanders": 98,
+      "commanders": 99,
       "adjacent_castle_indices": [
         59,
         63,
@@ -1172,7 +1174,7 @@
       "faction": "Karui",
       "account": "aer0plane#4647",
       "relative_strength": 1,
-      "commanders": 1466,
+      "commanders": 1467,
       "adjacent_castle_indices": [
         43,
         48,
@@ -1202,8 +1204,8 @@
       "captured": "2026-12-28T07:02:13Z",
       "faction": "Ezomyte",
       "account": "skyé#3046",
-      "relative_strength": 0.913504,
-      "commanders": 31,
+      "relative_strength": 0.910374,
+      "commanders": 33,
       "adjacent_castle_indices": [
         28,
         97,
@@ -1252,8 +1254,8 @@
       "captured": "2026-12-28T07:19:44Z",
       "faction": "Ezomyte",
       "account": "waihong506#3484",
-      "relative_strength": 0.979968,
-      "commanders": 20,
+      "relative_strength": 0.979521,
+      "commanders": 23,
       "adjacent_castle_indices": [
         6,
         60,
@@ -1320,7 +1322,7 @@
       "faction": "Ezomyte",
       "account": "Nooge#7138",
       "relative_strength": 1,
-      "commanders": 116,
+      "commanders": 117,
       "adjacent_castle_indices": [
         37,
         0
@@ -1335,7 +1337,7 @@
       "faction": "Ezomyte",
       "account": "Azimov25#4079",
       "relative_strength": 1,
-      "commanders": 120,
+      "commanders": 119,
       "adjacent_castle_indices": [
         39,
         94,
@@ -1384,7 +1386,7 @@
       "faction": "Ezomyte",
       "account": "jayh87#2094",
       "relative_strength": 1,
-      "commanders": 96,
+      "commanders": 97,
       "adjacent_castle_indices": [
         25,
         33,
@@ -1440,7 +1442,7 @@
       "faction": "Maraketh",
       "account": "CaptainLance9#7822",
       "relative_strength": 1,
-      "commanders": 127,
+      "commanders": 129,
       "adjacent_castle_indices": [
         29,
         96
@@ -1475,7 +1477,7 @@
       "faction": "Ezomyte",
       "account": "LightningNorth#4664",
       "relative_strength": 1,
-      "commanders": 183,
+      "commanders": 182,
       "adjacent_castle_indices": [
         71,
         49,
@@ -1530,7 +1532,7 @@
       "faction": "Ezomyte",
       "account": "Zeno111jh#1258",
       "relative_strength": 1,
-      "commanders": 168,
+      "commanders": 169,
       "adjacent_castle_indices": [
         12,
         11,
@@ -1561,7 +1563,7 @@
       "faction": "Ezomyte",
       "account": "defmaxou#6096",
       "relative_strength": 1,
-      "commanders": 430,
+      "commanders": 432,
       "adjacent_castle_indices": [
         1,
         11,
@@ -1577,7 +1579,7 @@
       "faction": "Karui",
       "account": "aer0plane#4647",
       "relative_strength": 1,
-      "commanders": 956,
+      "commanders": 959,
       "adjacent_castle_indices": [
         62,
         98
@@ -1626,7 +1628,7 @@
       "faction": "Karui",
       "account": "Becoul#8922",
       "relative_strength": 1,
-      "commanders": 462,
+      "commanders": 461,
       "adjacent_castle_indices": [
         63,
         59,
@@ -1646,7 +1648,7 @@
       "faction": "Maraketh",
       "account": "Lyrthos#5594",
       "relative_strength": 1,
-      "commanders": 702,
+      "commanders": 701,
       "adjacent_castle_indices": [
         82,
         38,
@@ -1663,7 +1665,7 @@
       "captured": "2026-12-28T10:32:05Z",
       "faction": "Maraketh",
       "account": "Xpekke#7563",
-      "relative_strength": 0.99057,
+      "relative_strength": 0.988332,
       "commanders": 0,
       "adjacent_castle_indices": [
         70,
@@ -1680,7 +1682,7 @@
       "faction": "Karui",
       "account": "Pugapro#0428",
       "relative_strength": 1,
-      "commanders": 162,
+      "commanders": 164,
       "adjacent_castle_indices": [
         95,
         62,
@@ -1706,7 +1708,7 @@
     }
   ],
   "meta": {
-    "last_update": "2026-12-28T10:54:42Z"
+    "last_update": "2026-12-28T11:00:04Z"
   },
-  "polled_at": "2026-12-28T10:56:02Z"
+  "polled_at": "2026-12-28T11:01:06Z"
 }
